@@ -1,0 +1,539 @@
+% =====================================================================
+%  Neuralink: from electrode-insertion robotics to the clinical implant
+%  Biomedical Robotics - presentation (9-12 minutes, 13 slides)
+%  Compile with: pdflatex Neuralink.tex (twice)
+% =====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{moloch}
+%\usetheme{Arguelles}
+%\usetheme{trigon}
+\usecolortheme{default}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\graphicspath{{figures/}}
+
+% units
+\newcommand{\um}{\,\textmu m}
+\newcommand{\uW}{\,\textmu W}
+\newcommand{\uV}{\,\textmu V}
+
+\definecolor{okgreen}{RGB}{30,130,60}
+\definecolor{warnorange}{RGB}{210,120,0}
+\definecolor{badred}{RGB}{180,30,30}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{page number in head/foot}[framenumber]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\fonte}[1]{\par\vfill{\tiny\color{gray}Source: #1}}
+
+\title[Biomedical Robotics - UniGe]{Neuralink}
+\subtitle{From electrode-insertion robotics to the N1 clinical implant}
+\author[A. Mazzotta - F. Sisani - M. Spluga]{Antonio Mazzotta - Francesco Sisani - Matteo Spluga}
+\institute[]{Biomedical Robotics}
+\date{Academic Year 2026/2027}
+
+\begin{document}
+
+% =====================================================================
+% 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================
+% 2
+\section{The problem}
+\begin{frame}{The problem and Neuralink's answer}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Few channels:} clinical BMIs had at most \textbf{$\sim$256 electrodes}.
+        \item \textbf{EEG and ECoG} average the activity of many neurons: no single-unit resolution.
+        \item \textbf{Rigid arrays (Utah array):} the stiffness \emph{mismatch} with tissue causes inflammation and glial scarring.
+        \item \textbf{Flexible polymer probes:} more biocompatible, but \alert{impossible to insert by hand}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{It is (also) a robotics problem}
+        \small
+        We need a system that inserts thousands of flexible electrodes \textbf{one at a time}, on a precise target, with \textbf{micrometre precision} and \textbf{avoiding blood vessels}.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{3mm}
+  \centering
+  {\small\textbf{Neuralink 2019 platform: three co-designed components}}\\[1.5mm]
+  \begin{tikzpicture}[
+      node distance=4mm and 8mm,
+      box/.style={draw, rounded corners, fill=blue!8, minimum width=2.6cm, minimum height=1.05cm, align=center, font=\scriptsize},
+      arr/.style={-{Stealth[length=2mm]}, thick}]
+    \node[box, fill=orange!15] (robot) {\textbf{Robot}\\24\um\ needle, 6 threads/min};
+    \node[box, right=of robot] (thread) {\textbf{Polymer threads}\\up to 3072 electrodes};
+    \node[box, right=of thread] (asic) {\textbf{Custom ASIC}\\256 channels/chip};
+    \node[box, right=of asic] (base) {\textbf{Base station}\\UDP, 10\,Gb Ethernet};
+    \draw[arr] (robot) -- node[above, font=\tiny]{inserts} (thread);
+    \draw[arr] (thread) -- node[above, font=\tiny]{signals} (asic);
+    \draw[arr] (asic) -- node[above, font=\tiny]{USB-C} (base);
+  \end{tikzpicture}
+  \fonte{Musk \& Neuralink, JMIR 2019}
+\end{frame}
+
+% =====================================================================
+% 3
+\section{Origin}
+\begin{frame}{The academic origin: the ``sewing machine'' (Hanson et al., 2019)}
+  \begin{columns}[T]
+    \begin{column}{0.18\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{sewing_schematic.jpeg}\\
+      {\tiny A: head\\B: electrodes\\C: cartridge\\D: needle}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      UCSF/Berkeley prototype, cited by the Neuralink white paper.
+      \begin{itemize}
+        \item \textbf{Needle:} 34\,G cannula ($\sim$150\um) that enters the electrode \emph{loop}.
+        \item \textbf{Pincher:} 50\um\ W wire (acts as a ``pulley''); sterilisable \textbf{cartridges} with a knife edge.
+        \item \textbf{Optics:} 5.4$\times$4\,mm field, 2 cameras on the needle, 405\,nm LED.
+        \item \textbf{Micro-durotomy:} erythrosin-B + 527\,nm laser; 405\,nm diode for cauterisation.
+        \item \textbf{Electrodes:} polyimide/Pt, $\sim$16\um, 64 threads, \textbf{1 site per thread}.
+        \item \textbf{Speed:} $<$9\,s per thread.
+        \item \textbf{Rats:} single units on \textbf{39\%} of electrodes; stable for $\sim$1 week; one rat kept the implant for $\sim$2 months.
+        \item \textbf{Histology:} lesions up to 1--2\,mm in layers I--II, increased GFAP.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{alertblock}{Limitations $\rightarrow$ requirements for Neuralink}
+        \footnotesize
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\;$\Rightarrow$\;}>{\raggedright\arraybackslash}X@{}}
+          Vascular damage = main cause of lesions & targeting that \textbf{avoids vessels} \\[3pt]
+          Coarse targeting & finer vision (multi-$\lambda$) \\[3pt]
+          1 site per thread & \textbf{32 sites per thread} \\[3pt]
+          $\sim$150\um\ needle & \textbf{24\um} needle \\
+        \end{tabularx}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \fonte{Hanson et al., bioRxiv 2019}
+\end{frame}
+
+% =====================================================================
+% 4
+\section{2019 platform}
+\begin{frame}{The threads: ultra-thin polymer probes}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Material:} polyimide with gold traces; 10 devices of 3072 contacts per wafer.
+        \item \textbf{32 electrodes per thread}, 48 or 96 threads per array $\Rightarrow$ up to \textbf{3072 electrodes}.
+        \item \textbf{Geometry:} 5--50\um\ wide, 4--6\um\ thick, $\sim$20\,mm long.
+        \item 16$\times$50\um\ \textbf{loop} at the tip: this is where the needle engages.
+        \item $>$20 geometries: \emph{Linear Edge} (50\um\ pitch, A) and \emph{Tree} (75\um\ pitch, B).
+        \item \textbf{Low-impedance coatings (D):}
+          \begin{itemize}
+            \item PEDOT:PSS $\sim$37\,k$\Omega$ (lower, but long-term stability less documented)
+            \item IrOx $\sim$56\,k$\Omega$
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{threads.jpeg}
+    \end{column}
+  \end{columns}
+  \fonte{Musk \& Neuralink, JMIR 2019, Fig.~1}
+\end{frame}
+
+% =====================================================================
+% 5
+\begin{frame}{The insertion robot}
+  \begin{columns}[T]
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \textbf{Hardware}
+      \begin{itemize}
+        \item \textbf{3-axis stage:} 400$\times$400$\times$150\,mm travel, \textbf{10\um} precision.
+        \item \textbf{Needle:} 40\um\ W-Re wire thinned to \textbf{24\um}; retraction up to 30\,000\,mm/s\textsuperscript{2}.
+        \item \textbf{Pincher} (B): 50\um\ W wire that guides the thread.
+        \item Needle--pincher \textbf{cartridge} (A): consumable, swapped in $<$1 min.
+        \item \textbf{Head:} low-force brain contact sensor, multi-$\lambda$ lights (C), needle motor (D), 4 cameras on the needle (E), wide-angle camera (F), stereo cameras (G).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \footnotesize
+      \textbf{Vision and planning}\\[1mm]
+      \begin{tabularx}{\linewidth}{@{}lX@{}}
+        \toprule
+        \textcolor{violet}{405\,nm} & polyimide fluorescence $\Rightarrow$ loop \\
+        \textcolor{red}{650\,nm} & guides the needle into the loop \\
+        \textcolor{green!50!black}{525\,nm} & cortical surface \\
+        \bottomrule
+      \end{tabularx}
+      \begin{itemize}
+        \item Stereo cameras + \textbf{sub-micron} \emph{visual servoing}.
+        \item Sites registered to skull landmarks; paths planned to \alert{avoid vessels} (blood-brain barrier).
+        \item The surgeon can correct manually.
+      \end{itemize}
+      \begin{block}{Performance (19 surgeries)}
+        \footnotesize
+        6 threads/min (192 electrodes/min) in automatic mode;\\
+        \textbf{87.1\% $\pm$ 12.6\%} successful insertions; $\sim$45 min.
+      \end{block}
+    \end{column}
+    \begin{column}{0.26\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{robot.jpeg}
+    \end{column}
+  \end{columns}
+  \fonte{Musk \& Neuralink, JMIR 2019, Fig.~4}
+\end{frame}
+
+% =====================================================================
+% 6
+\begin{frame}{Electronics and validation in rats}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Neuralink ASIC} (``analog pixels'')
+      \begin{itemize}
+        \item 256 programmable amplifiers per chip; 10-bit ADC at 19.3\,kHz
+        \item \textbf{5.2\uW/channel}, $\sim$6\,mW per chip; 5.9\uV\ rms noise
+        \item Designed to support \textbf{stimulation} on every channel
+      \end{itemize}
+      \vspace{1mm}
+      \footnotesize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & \textbf{System A} & \textbf{System B} \\
+        \midrule
+        Channels & 1536 & 3072 \\
+        Power & 550\,mW & 750\,mW \\
+        Size (mm) & 24.5$\times$20$\times$1.65 & 23$\times$18.5$\times$2 \\
+        Mass & 11\,g & 15\,g \\
+        \bottomrule
+      \end{tabular}\\[1mm]
+      Titanium enclosure + parylene-c; \textbf{wired USB-C} (research platform).
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Long-Evans rats}
+        \small
+        \begin{itemize}
+          \item Spikes detected \textbf{in real time, without spike sorting}.
+          \item Best experiment: \textbf{40/44} insertions, 1280 electrodes, \textbf{1020 recorded simultaneously}.
+          \item Mean \textbf{spiking yield} 45.6\%, maximum \textbf{70\%} (Hanson: 39\%, not the same metric).
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Towards humans}
+        \small
+        A \textbf{fully implantable} device is needed: hermetic packaging, data compression, \textbf{wireless} power and telemetry.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \fonte{Musk \& Neuralink, JMIR 2019, Tab.~1--2}
+\end{frame}
+
+% =====================================================================
+% 7
+\section{Moving to humans}
+\begin{frame}{Moving to humans: N1, R1 and the PRIME study}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        & \textbf{2019} & \textbf{N1 + R1 (2024)} \\
+        \midrule
+        Electrodes & up to 3072 & \textbf{1024} \\
+        Threads & 48--96 $\times$ 32 el. & \textbf{64}, thinner than a human hair \\
+        Link & wired USB-C & \textbf{wireless} to the app \\
+        Power & via cable & \textbf{inductive} charging \\
+        Location & external connector & \textbf{under the scalp} \\
+        Subjects & rats & people with quadriplegia \\
+        \bottomrule
+      \end{tabular}\\[2mm]
+      \small
+      Patients with spinal cord injury or ALS. Electrodes $\rightarrow$ electronics in the N1 $\rightarrow$ wireless $\rightarrow$ the app decodes and translates into actions (cursor). The 2019 requirements are met.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{PRIME}
+        \footnotesize
+        \emph{Precisely Robotically Implanted Brain-Computer Interface}
+        \begin{itemize}
+          \item \textbf{FDA} approval May 2023; recruitment Sept 2023.
+          \item \textbf{1st implant} Jan 2024, Barrow Neurological Institute (Phoenix); discharged the next day.
+          \item \textbf{Target:} pre-operative fMRI $\rightarrow$ \textbf{precentral gyrus}, hand/arm area.
+          \item \textbf{Goals:} safety of implant and robot, initial functionality.
+          \item \textbf{US context:} $\sim$18\,000 new spinal cord injuries/year, $\sim$302\,000 people living with one.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \fonte{Neuralink blog, PRIME Study Progress Update (Apr 2024)}
+\end{frame}
+
+% =====================================================================
+% 8
+\section{Clinical results}
+\begin{frame}{First participant: Noland Arbaugh and thread retraction}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Before:} mouth stick, needs a caregiver, only while sitting up, fatigue and sores.
+        \item \textbf{After:} uses the computer independently, even lying in bed.
+        \item \textbf{Use:} up to 8\,h/day of sessions, $>$10\,h at weekends; peak of \textbf{69\,h in one week}.
+        \item \textbf{Activities:} online chess, Civilization VI, Slay the Spire, Mario Kart, web, streaming. Left and right click; text input still in development.
+      \end{itemize}
+      \begin{alertblock}{Problem: thread retraction}
+        After surgery several threads \textbf{retracted from the tissue} $\Rightarrow$ fewer effective electrodes $\Rightarrow$ drop in BPS.\\
+        \textbf{Software fix:} algorithm more sensitive to \textbf{neural population signals}, better signal $\rightarrow$ cursor mapping and improved UI.\\
+        \textbf{Outcome:} performance above the initial level; once threads stabilised, \textbf{more than doubled} the previous record.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            ybar, bar width=16pt, width=\linewidth, height=5cm,
+            ymin=0, ymax=12, ylabel={BPS (grid task)}, ylabel style={font=\scriptsize},
+            symbolic x coords={1st session,May 2024,Mouse},
+            xtick={1st session,May 2024,Mouse},
+            xticklabels={{Noland,\\1\textsuperscript{st} session},{Noland,\\May 2024},{Engineer\\with mouse}},
+            x tick label style={font=\scriptsize, align=center},
+            yticklabel style={font=\scriptsize},
+            nodes near coords, nodes near coords style={font=\scriptsize},
+            enlarge x limits=0.25]
+          \addplot[fill=blue!45, bar shift=0pt] coordinates {(1st session,4.6) (May 2024,8.0)};
+          \addplot[fill=gray!45, bar shift=0pt] coordinates {(Mouse,10)};
+        \end{axis}
+      \end{tikzpicture}\\
+      {\tiny 4.6 BPS: presented as a world record for a BCI. Mouse: approximate value.}
+    \end{column}
+  \end{columns}
+  \fonte{Neuralink blog, PRIME Study: User Experience (May 2024) and Second Participant (Aug 2024)}
+\end{frame}
+
+% =====================================================================
+% 9
+\begin{frame}{Second participant: Alex (July 2024)}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Surgical fix for retraction}
+        \begin{itemize}
+          \item \textbf{Less brain motion} during surgery.
+          \item \textbf{Smaller gap} between the implant and the cortical surface.
+        \end{itemize}
+        \textbf{Outcome:} \textbf{no retraction} observed.
+      \end{block}
+      \begin{block}{Performance}
+        \begin{itemize}
+          \item Cursor control in \textbf{under 5 minutes}.
+          \item Within hours, outperformed every assistive technology he had used before.
+          \item On day one, beat the BCI record set with non-Neuralink devices.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Activities}
+        \begin{itemize}
+          \item \textbf{CAD:} on day 2 he used Fusion 360 to design a charger mount, then 3D-printed it.
+          \item \textbf{Gaming:} Counter-Strike with the Link + a Quadstick (mouth joystick) to move and aim at the same time.
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Stated next steps}
+        \begin{itemize}
+          \item \textbf{Multiple simultaneous clicks and intentions} (full controller).
+          \item \textbf{Imagined handwriting} for faster typing (ALS).
+          \item \textbf{Physical devices}: robotic arms and wheelchairs.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \fonte{Neuralink blog, PRIME Study: Second Participant (Aug 2024)}
+\end{frame}
+
+% =====================================================================
+% 10
+\section{Current status}
+\begin{frame}{From 2024 to today: Neuralink's studies}
+  \centering
+  \begin{tikzpicture}[x=0.15\linewidth]
+    \draw[thick, -{Stealth}] (0,0) -- (6.4,0);
+    \foreach \x/\d/\t/\pos in {
+        0.5/{Jan 2024}/{1\textsuperscript{st} implant (Noland)}/above,
+        1.4/{Jul 2024}/{2\textsuperscript{nd} implant (Alex)}/below,
+        2.3/{Oct 2025}/{data of 3 pts. sent to NEJM}/above,
+        3.2/{Oct--Dec 2025}/{GB-PRIME: 7 pts. (UCLH)}/below,
+        4.1/{Jan 2026}/{21 pts.}/above,
+        5.0/{Jun 2026}/{$\sim$26 pts.$^{*}$}/below,
+        5.9/{Nov 2026}/{PRIME2 starts}/above}
+    {
+      \fill[blue!60!black] (\x,0) circle (2.3pt);
+      \node[font=\tiny\bfseries, \pos=0.8mm] at (\x,0) {\d};
+      \node[font=\tiny, align=center, text width=2cm, \pos=3.8mm] at (\x,0) {\t};
+    }
+  \end{tikzpicture}
+
+  \vspace{1mm}
+  \begin{columns}[T]
+    \begin{column}{0.61\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}llcl@{}}
+        \toprule
+        \textbf{Study} & \textbf{Site} & \textbf{Pts.} & \textbf{Notes} \\
+        \midrule
+        PRIME & Barrow, Univ. of Miami & 15 & Jan 2024 -- Jan 2031 \\
+        CONVOY & invitation only & 3 & robotic arm \\
+        CAN-PRIME & Toronto (UHN) & 6 & \\
+        UAE-PRIME & Cleveland Clinic Abu Dhabi & 10 & \\
+        GB-PRIME & UCLH, Newcastle & 7 & \\
+        VOICE & UT Southwestern, Dallas & 6 & communication \\
+        PRIME2 & Univ. of Miami & 10 & also chronic stroke \\
+        \bottomrule
+      \end{tabular}\\[0.5mm]
+      {\tiny Estimated participants per study. $^{*}$ Secondary source, not verified.}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Blindsight} (vision): FDA \emph{Breakthrough Device} designation.
+        \item \textbf{NEJM:} first peer-reviewed paper, only \emph{submitted} so far.
+        \item \textbf{GB-PRIME:} MHRA and HRA approvals; no formal results yet.
+        \item The bottleneck is shifting from regulatory approval to \textbf{surgical capacity}: goal of almost fully automated surgery.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{Beyond Tomorrow (Nov 2026); UCLH (Jan 2026); The Debrief (Oct 2025); Basenor (Jun 2026)}
+\end{frame}
+
+% =====================================================================
+% 11
+\begin{frame}{Context: competitors and regulatory framework}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      \textbf{Alternative approaches}
+      \begin{itemize}
+        \item \textbf{Synchron (Stentrode):} \emph{endovascular}, no open-skull surgery. COMMAND: 6/6 pts. met the 12-month safety endpoint; now INTENT ($\sim$10 pts.).
+        \item \textbf{Paradromics (Connexus):} IDE study, first implant June 2026.
+        \item \textbf{Precision Neuroscience (Layer 7-T):} 510(k) in March 2025, \textbf{temporary} use only ($<$30 days).
+        \item \textbf{Blackrock (Utah array):} BrainGate2 ($\sim$27 pts.); published data on $>$50 chronic implants.
+        \item \textbf{China:} NeuroXess, BCIFlex, StairMed, Neuracle (NEO, 32 pts.).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \textbf{FDA regulatory pathway}
+      \vspace{1mm}
+
+      \begin{tikzpicture}[
+          st/.style={draw, rounded corners, minimum width=4.6cm, align=left, font=\scriptsize, inner sep=3pt},
+          arr/.style={-{Stealth}, thick}]
+        \node[st, fill=blue!8] (ide) {\textbf{IDE}: authorises a clinical study,\\not commercial sale};
+        \node[st, fill=blue!8, below=3mm of ide] (k) {\textbf{510(k)}: substantial equivalence to\\an existing device, limited use};
+        \node[st, fill=red!10, below=3mm of k] (pma) {\textbf{PMA}: required for a permanently\\implanted BCI};
+        \draw[arr] (ide) -- (k);
+        \draw[arr] (k) -- (pma);
+      \end{tikzpicture}
+
+      \vspace{2mm}
+      \begin{alertblock}{}
+        \centering\footnotesize No implantable BCI for paralysis has \textbf{PMA} approval yet.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \fonte{Beyond Tomorrow, BCI clinical trials landscape (Nov 2026)}
+\end{frame}
+
+% =====================================================================
+% 12
+\section{Conclusions}
+\begin{frame}{Conclusions: what has been shown and what has not}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \setbeamercolor{block title}{bg=okgreen, fg=white}
+      \setbeamercolor{block body}{bg=okgreen!8}
+      \begin{block}{Demonstrated}
+        \footnotesize
+        \begin{itemize}
+          \item Robotic insertion of flexible threads (87\% in rats)
+          \item Wireless, fully implantable device
+          \item Cursor control up to 8+ BPS
+          \item Daily use: CAD, gaming, web
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \setbeamercolor{block title}{bg=warnorange, fg=white}
+      \setbeamercolor{block body}{bg=warnorange!10}
+      \begin{block}{Under investigation}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{CONVOY}: robotic arm
+          \item \textbf{VOICE}: speech decoding
+          \item \textbf{Blindsight}: vision
+          \item Chronic stroke (PRIME2)
+          \item Stimulation (the ASIC supports it)
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \setbeamercolor{block title}{bg=badred, fg=white}
+      \setbeamercolor{block body}{bg=badred!8}
+      \begin{block}{Speculative}
+        \footnotesize
+        \begin{itemize}
+          \item Memory enhancement (hippocampus)
+          \item Schizophrenia, depression, OCD
+          \item Infrared/UV vision
+          \item Use beyond disability (far off, according to Barrow)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  \begin{itemize}
+    \small
+    \item \textbf{Robotic contribution:} the robot is what makes thousands of flexible electrodes possible, avoiding vessels with micrometre precision.
+    \item \textbf{Open issues:} thread retraction, long-term stability, limited \textbf{scientific transparency} (blog and social media, first paper only submitted), no PMA.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+% 13
+\begin{frame}{References}
+  \scriptsize
+  \begin{enumerate}
+    \item E. Musk, Neuralink. \emph{An Integrated Brain-Machine Interface Platform With Thousands of Channels}. J Med Internet Res 2019;21(10):e16194.
+    \item T. Hanson et al. \emph{The ``sewing machine'' for minimally invasive neural recording}. bioRxiv, 2019.
+    \item Neuralink blog. \emph{PRIME Study Progress Update}, 12 April 2024.
+    \item Neuralink blog. \emph{PRIME Study: User Experience}, 8 May 2024.
+    \item Neuralink blog. \emph{PRIME Study: Second Participant}, 21 August 2024.
+    \item The Debrief. \emph{Neuralink submits first human data to NEJM}, October 2025.
+    \item UCLH. \emph{Seven patients in GB-PRIME Neuralink trial}, 29 January 2026.
+    \item Basenor. \emph{Neuralink reaches 26 patients}, 22 June 2026 (secondary source).
+    \item Beyond Tomorrow. \emph{BCI clinical trials landscape 2026}, updated 11 November 2026.
+  \end{enumerate}
+  \vspace{4mm}
+  \centering
+  {\Large Thank you for your attention}
+\end{frame}
+
+\end{document}

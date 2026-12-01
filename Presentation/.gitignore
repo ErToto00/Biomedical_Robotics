@@ -1,0 +1,9 @@
+# Ignora tutto in questa cartella...
+*
+
+# ...tranne questo file, i sorgenti .tex, il PDF compilato e la cartella figures
+!.gitignore
+!*.tex
+!*.pdf
+!figures/
+!figures/**
