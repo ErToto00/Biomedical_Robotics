@@ -59,15 +59,18 @@
 		\begin{columns}[T]
 			\begin{column}{0.56\textwidth}
 				\begin{itemize}
-					\item \textbf{Too few channels:} human BMI demonstrations used a few hundred electrodes at most.
+					\item \textbf{Too few channels:} at most a few hundred electrodes.
 					\item \textbf{EEG and ECoG} blur the activity of many neurons together.
-					\item \textbf{Rigid electrodes} do not match brain tissue: inflammation and a shorter lifetime.
-					\item \textbf{Flexible polymer probes} should be gentler, but are \alert{too floppy to push into the brain}.
+					\item \textbf{Rigid electrodes} do not match brain tissue
 				\end{itemize}
 			\end{column}
 			\begin{column}{0.41\textwidth}
 				\begin{block}{It is (also) a robotics problem}
-					We need a system that inserts many flexible electrodes \textbf{one at a time}, on a precise target, \textbf{avoiding blood vessels}.
+					\begin{itemize}
+						\item Repeatability
+						\item Precision
+						\item Obstacle avoidance 
+					\end{itemize}
 				\end{block}
 			\end{column}
 		\end{columns}
@@ -100,18 +103,17 @@
 				{\tiny A: head\\B: electrodes\\C: cartridge\\D: needle}
 			\end{column}
 			\begin{column}{0.43\textwidth}
-				UCSF/Berkeley prototype, cited by the Neuralink white paper.
+				\centering
+				On the left: UCSF/Berkeley prototype.
 				\begin{itemize}
 					\item \textbf{Key idea:} separate the two jobs: a \emph{stiff} needle to enter the brain, a \emph{thin, flexible} electrode to stay in it.
-					\item A robot inserts each electrode \textbf{individually}, guided by imaging, to avoid visible vessels.
 					\item \textbf{Goal:} a weaker foreign-body response.
-					\item \textbf{In rats:} neural activity recorded, but with lesions near the cortical surface.
 				\end{itemize}
 			\end{column}
 			\begin{column}{0.30\textwidth}
 				\begin{alertblock}{Limitations $\rightarrow$ Neuralink requirements}
 					\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\;$\Rightarrow$\;}>{\raggedright\arraybackslash}X@{}}
-						Vessel damage is the likely cause of the lesions & better vision, \textbf{avoid vessels} \\[6pt]
+						Vessels likely damaged & better vision, \textbf{avoid vessels} \\[6pt]
 						One site per thread & \textbf{many electrodes} per thread \\
 					\end{tabularx}
 				\end{alertblock}
@@ -131,7 +133,6 @@
 					\item \textbf{Soft and thin:} polyimide film with gold traces, small enough to displace little tissue.
 					\item \textbf{Many electrodes per thread}, thousands per array.
 					\item A \textbf{loop} at the tip: where the robot's needle hooks on.
-					\item \textbf{Coatings} (PEDOT:PSS, IrOx) lower the impedance of the tiny electrodes.
 				\end{itemize}
 			\end{column}
 			\begin{column}{0.54\textwidth}
@@ -152,20 +153,17 @@
 				\small
 				\textbf{Hardware}
 				\begin{itemize}
-					\item A very fine \textbf{needle} hooks the thread loop.
-					\item A \textbf{pincher} supports the thread and guides it.
+					\item \textbf{Architecture:} needle + pincher
 					\item \textbf{Fast retraction:} the needle leaves, the thread stays.
 					\item The part touching the brain is a \textbf{replaceable cartridge}.
-					\item \textbf{Imaging head:} cameras and coloured lights.
 				\end{itemize}
 			\end{column}
 			\begin{column}{0.37\textwidth}
 				\small
 				\textbf{Vision and planning}
 				\begin{itemize}
-					\item Computer vision guides the needle through the loop (\emph{visual servoing}).
-					\item Cameras and light also locate the brain surface.
-					\item Sites planned in advance on skull landmarks, paths chosen to limit tangling.
+					\item \textbf{Imaging head:} cameras and lights for visual servoing
+					\item Sites planned in advance on skull landmarks.
 					\item \alert{Vessels:} avoided in the plan, fine-tuned by the surgeon.
 				\end{itemize}
 				\begin{block}{Results (rat studies)}
