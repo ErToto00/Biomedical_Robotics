@@ -182,168 +182,164 @@
 	
 	% =====================================================================
 	% 6
-	\begin{frame}{Electronics and validation in rats}
-		\begin{columns}[T]
-			\begin{column}{0.5\textwidth}
-				\small
-				\textbf{Neuralink ASIC} (``analog pixels'')
-				\begin{itemize}
-					\item 256 programmable amplifiers per chip; 10-bit ADC at 19.3\,kHz
-					\item \textbf{5.2\uW/channel}, $\sim$6\,mW per chip; 5.9\uV\ rms noise
-					\item Designed to support \textbf{stimulation} on every channel
-				\end{itemize}
-				\vspace{1mm}
-				\footnotesize
-				\begin{tabular}{@{}lcc@{}}
-					\toprule
-					& \textbf{System A} & \textbf{System B} \\
-					\midrule
-					Channels & 1536 & 3072 \\
-					Power & 550\,mW & 750\,mW \\
-					Size (mm) & 24.5$\times$20$\times$1.65 & 23$\times$18.5$\times$2 \\
-					Mass & 11\,g & 15\,g \\
-					\bottomrule
-				\end{tabular}\\[1mm]
-				Titanium enclosure + parylene-c; \textbf{wired USB-C} (research platform).
-			\end{column}
-			\begin{column}{0.47\textwidth}
-				\begin{block}{Long-Evans rats}
-					\small
-					\begin{itemize}
-						\item Spikes detected \textbf{in real time, without spike sorting}.
-						\item Best experiment: \textbf{40/44} insertions, 1280 electrodes, \textbf{1020 recorded simultaneously}.
-						\item Mean \textbf{spiking yield} 45.6\%, maximum \textbf{70\%} (Hanson: 39\%, not the same metric).
-					\end{itemize}
-				\end{block}
-				\begin{exampleblock}{Towards humans}
-					\small
-					A \textbf{fully implantable} device is needed: hermetic packaging, data compression, \textbf{wireless} power and telemetry.
-				\end{exampleblock}
-			\end{column}
-		\end{columns}
-		\fonte{Musk \& Neuralink, JMIR 2019, Tab.~1--2}
-	\end{frame}
-	
-	% =====================================================================
-	% 7
-	\section{Moving to humans}
-	\begin{frame}{Moving to humans: N1, R1 and the PRIME study}
-		\begin{columns}[T]
-			\begin{column}{0.55\textwidth}
-				\scriptsize
-				\begin{tabular}{@{}lll@{}}
-					\toprule
-					& \textbf{2019} & \textbf{N1 + R1 (2024)} \\
-					\midrule
-					Electrodes & up to 3072 & \textbf{1024} \\
-					Threads & 48--96 $\times$ 32 el. & \textbf{64}, thinner than a human hair \\
-					Link & wired USB-C & \textbf{wireless} to the app \\
-					Power & via cable & \textbf{inductive} charging \\
-					Location & external connector & \textbf{under the scalp} \\
-					Subjects & rats & people with quadriplegia \\
-					\bottomrule
-				\end{tabular}\\[2mm]
-				\small
-				Patients with spinal cord injury or ALS. Electrodes $\rightarrow$ electronics in the N1 $\rightarrow$ wireless $\rightarrow$ the app decodes and translates into actions (cursor). The 2019 requirements are met.
-			\end{column}
-			\begin{column}{0.42\textwidth}
-				\begin{block}{PRIME}
-					\footnotesize
-					\emph{Precisely Robotically Implanted Brain-Computer Interface}
-					\begin{itemize}
-						\item \textbf{FDA} approval May 2023; recruitment Sept 2023.
-						\item \textbf{1st implant} Jan 2024, Barrow Neurological Institute (Phoenix); discharged the next day.
-						\item \textbf{Target:} pre-operative fMRI $\rightarrow$ \textbf{precentral gyrus}, hand/arm area.
-						\item \textbf{Goals:} safety of implant and robot, initial functionality.
-						\item \textbf{US context:} $\sim$18\,000 new spinal cord injuries/year, $\sim$302\,000 people living with one.
-					\end{itemize}
-				\end{block}
-			\end{column}
-		\end{columns}
-		\fonte{Neuralink blog, PRIME Study Progress Update (Apr 2024)}
-	\end{frame}
-	
-	% =====================================================================
-	% 8
-	\section{Clinical results}
-	\begin{frame}{First participant: Noland Arbaugh and thread retraction}
-		\begin{columns}[T]
-			\begin{column}{0.6\textwidth}
-				\footnotesize
-				\begin{itemize}
-					\item \textbf{Before:} mouth stick, needs a caregiver, only while sitting up, fatigue and sores.
-					\item \textbf{After:} uses the computer independently, even lying in bed.
-					\item \textbf{Use:} up to 8\,h/day of sessions, $>$10\,h at weekends; peak of \textbf{69\,h in one week}.
-					\item \textbf{Activities:} online chess, Civilization VI, Slay the Spire, Mario Kart, web, streaming. Left and right click; text input still in development.
-				\end{itemize}
-				\begin{alertblock}{Problem: thread retraction}
-					After surgery several threads \textbf{retracted from the tissue} $\Rightarrow$ fewer effective electrodes $\Rightarrow$ drop in BPS.\\
-					\textbf{Software fix:} algorithm more sensitive to \textbf{neural population signals}, better signal $\rightarrow$ cursor mapping and improved UI.\\
-					\textbf{Outcome:} performance above the initial level; once threads stabilised, \textbf{more than doubled} the previous record.
-				\end{alertblock}
-			\end{column}
-			\begin{column}{0.37\textwidth}
-				\centering
-				\begin{tikzpicture}
-					\begin{axis}[
-						ybar, bar width=16pt, width=\linewidth, height=5cm,
-						ymin=0, ymax=12, ylabel={BPS (grid task)}, ylabel style={font=\scriptsize},
-						symbolic x coords={1st session,May 2024,Mouse},
-						xtick={1st session,May 2024,Mouse},
-						xticklabels={{Noland,\\1\textsuperscript{st} session},{Noland,\\May 2024},{Engineer\\with mouse}},
-						x tick label style={font=\scriptsize, align=center},
-						yticklabel style={font=\scriptsize},
-						nodes near coords, nodes near coords style={font=\scriptsize},
-						enlarge x limits=0.25]
-						\addplot[fill=blue!45, bar shift=0pt] coordinates {(1st session,4.6) (May 2024,8.0)};
-						\addplot[fill=gray!45, bar shift=0pt] coordinates {(Mouse,10)};
-					\end{axis}
-				\end{tikzpicture}\\
-				{\tiny 4.6 BPS: presented as a world record for a BCI. Mouse: approximate value.}
-			\end{column}
-		\end{columns}
-		\fonte{Neuralink blog, PRIME Study: User Experience (May 2024) and Second Participant (Aug 2024)}
-	\end{frame}
-	
-	% =====================================================================
-	% 9
-	\begin{frame}{Second participant: Alex (July 2024)}
-		\small
-		\begin{columns}[T]
-			\begin{column}{0.48\textwidth}
-				\begin{block}{Surgical fix for retraction}
-					\begin{itemize}
-						\item \textbf{Less brain motion} during surgery.
-						\item \textbf{Smaller gap} between the implant and the cortical surface.
-					\end{itemize}
-					\textbf{Outcome:} \textbf{no retraction} observed.
-				\end{block}
-				\begin{block}{Performance}
-					\begin{itemize}
-						\item Cursor control in \textbf{under 5 minutes}.
-						\item Within hours, outperformed every assistive technology he had used before.
-						\item On day one, beat the BCI record set with non-Neuralink devices.
-					\end{itemize}
-				\end{block}
-			\end{column}
-			\begin{column}{0.48\textwidth}
-				\begin{block}{Activities}
-					\begin{itemize}
-						\item \textbf{CAD:} on day 2 he used Fusion 360 to design a charger mount, then 3D-printed it.
-						\item \textbf{Gaming:} Counter-Strike with the Link + a Quadstick (mouth joystick) to move and aim at the same time.
-					\end{itemize}
-				\end{block}
-				\begin{exampleblock}{Stated next steps}
-					\begin{itemize}
-						\item \textbf{Multiple simultaneous clicks and intentions} (full controller).
-						\item \textbf{Imagined handwriting} for faster typing (ALS).
-						\item \textbf{Physical devices}: robotic arms and wheelchairs.
-					\end{itemize}
-				\end{exampleblock}
-			\end{column}
-		\end{columns}
-		\fonte{Neuralink blog, PRIME Study: Second Participant (Aug 2024)}
-	\end{frame}
+	\begin{frame}{Electronics and validation in rats} 
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{block}{Neuralink ASIC} 
+      \begin{itemize}
+        \item 256 programmable amplifiers per chip; 10-bit ADC at 19.3\,kHz
+        \item Signal amplification, noise filtering and analog-to-digital conversion.
+        \item USB-C connection to an external base station for data processing.
+      \end{itemize}
+      \vspace{1mm}
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Rat Experiments}
+        \small
+        \begin{itemize}
+          \item Long-Evans rats freely moving in an arena. 
+          \item System A used for neural recording.
+          \item Best experiment: \textbf{40/44} insertions, 1280 electrodes, \textbf{1020 recorded simultaneously}.
+          \item Mean \textbf{spiking yield} 45.6\%, maximum \textbf{70\%}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+   \centering
+      \footnotesize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & \textbf{System A} & \textbf{System B} \\
+        \midrule
+        Channels & 1536 & 3072 \\
+        Power & 550\,mW & 750\,mW \\
+        Size (mm) & 24.5$\times$20$\times$1.65 & 23$\times$18.5$\times$2 \\
+        Mass & 11\,g & 15\,g \\
+        Purpose & Reliability & High density \\
+        \bottomrule
+      \end{tabular}\\[1mm]
+  \fonte{Musk \& Neuralink, JMIR 2019, Tab.~1--2}
+\end{frame}
+
+% =====================================================================
+% 7
+\section{Moving to humans}
+\begin{frame}{Moving to humans: N1, R1 and the PRIME study}
+    \centering
+      \scriptsize
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        & \textbf{2019} & \textbf{N1 + R1 (2024)} \\
+        \midrule
+        Electrodes & up to 3072 & \textbf{1024} \\
+        Threads & 48--96 $\times$ 32 el. & \textbf{64}, thinner than a human hair \\
+        Link & wired USB-C & \textbf{wireless} to the app \\
+        Power & via cable & \textbf{inductive} charging \\
+        Location & external connector & \textbf{under the scalp} \\
+        Subjects & rats & people with quadriplegia \\
+        \bottomrule
+      \end{tabular}\\[2mm]
+    \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+    \vspace{0.5cm}
+      \begin{block}{PRIME}
+        \begin{itemize}
+          \item \textbf{1st implant} Jan 2024, Barrow Neurological Institute (Phoenix); discharged the next day.
+          \item \textbf{Target:} pre-operative fMRI $\rightarrow$ \textbf{precentral gyrus}, hand/arm area.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column} {0.42\textwidth}
+    \vspace{0.8cm}
+    \begin{block}{}
+        \begin{itemize}
+          \item \textbf{Goals:} safety of implant and robot, decoding of neural activity and translation into commands.
+          \item \textbf{US context:} $\sim$18\,000 new spinal cord injuries/year, $\sim$302\,000 people living with one.
+        \end{itemize} 
+    \end{block}
+    \end{column}
+  \end{columns}
+  \fonte{Neuralink blog, PRIME Study Progress Update (Apr 2024)}
+\end{frame}
+
+% =====================================================================
+% 8
+\section{Clinical results}
+\begin{frame}{First participant: Noland Arbaugh}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Before:} mouth stick, needs a caregiver, only while sitting up, fatigue and sores.
+        \item \textbf{After:} uses the computer independently, even lying in bed.
+        \item \textbf{Activities:} online chess, Civilization VI, Slay the Spire, Mario Kart, web, streaming. Left and right click; text input still in development.
+      \end{itemize}
+      \vspace{0.3cm}
+      \begin{alertblock}{Problem: thread retraction}
+        After surgery several threads \textbf{retracted from the tissue} $\Rightarrow$ fewer effective electrodes $\Rightarrow$ drop in BPS.\\
+        \textbf{Software fix:} algorithm more sensitive to \textbf{neural population signals}, better signal and performance above the initial level.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            ybar, bar width=16pt, width=\linewidth, height=5cm,
+            ymin=0, ymax=12, ylabel={BPS (grid task)}, ylabel style={font=\scriptsize},
+            symbolic x coords={1st session,May 2024,Mouse},
+            xtick={1st session,May 2024,Mouse},
+            xticklabels={{Session 1},{May \\2024},{Engineer\\with mouse}},
+            x tick label style={font=\scriptsize, align=center},
+            yticklabel style={font=\scriptsize},
+            nodes near coords, nodes near coords style={font=\scriptsize},
+            enlarge x limits=0.25]
+          \addplot[fill=blue!45, bar shift=0pt] coordinates {(1st session,4.6) (May 2024,8.0)};
+          \addplot[fill=gray!45, bar shift=0pt] coordinates {(Mouse,10)};
+        \end{axis}
+      \end{tikzpicture}\\
+    \end{column}
+  \end{columns}
+  \fonte{Neuralink blog, PRIME Study: User Experience (May 2024) and Second Participant (Aug 2024)}
+\end{frame}
+
+% =====================================================================
+% 9
+\begin{frame}{Second participant: Alex }
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Surgical fix for retraction}
+        \begin{itemize}
+          \item \textbf{Less brain motion} during surgery.
+          \item \textbf{Smaller gap} between the implant and the cortical surface.
+          \item \textbf{Outcome:} \textbf{no retraction} observed.
+        \end{itemize}
+      \end{block}
+      \begin{block}{Performance}
+        \begin{itemize}
+          \item Cursor control in \textbf{less than 5 minutes}.
+          \item Within hours, outperformed every assistive technology he had used before.
+          \item On day one, beat the BCI record set with non-Neuralink devices.
+        \end{itemize}
+      \end{block}
+    \end{column}
+\begin{column}{0.48\textwidth}
+      \begin{block}{Main Activities}
+        \begin{itemize}
+          \item \textbf{Work:} he used Fusion 360 to design 3D objects.
+          \item \textbf{Gaming:} Counter-Strike with the Link + a Quadstick (mouth joystick) to move and aim at the same time.
+        \end{itemize}
+      \end{block}
+
+     \begin{center}
+        \includegraphics[width=0.65\linewidth]{figures/Quadstick.jpg}
+    \end{center}
+  \end{column}
+ \end{columns}
+  \fonte{Neuralink blog, PRIME Study: Second Participant (Aug 2024)}
+\end{frame}
 	
 	% =====================================================================
 	% 10
