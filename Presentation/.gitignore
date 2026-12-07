@@ -7,3 +7,6 @@
 !*.pdf
 !figures/
 !figures/**
+
+# Video (file pesanti, solo in locale)
+video/

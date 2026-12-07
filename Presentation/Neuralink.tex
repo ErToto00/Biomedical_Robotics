@@ -13,6 +13,7 @@
 \usepackage{lmodern}
 \usepackage{textcomp}
 \usepackage{graphicx}
+\usepackage{multimedia} % video on slide 11 (plays inside the PDF in Okular)
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{tikz}
@@ -401,41 +402,30 @@
 	
 	% =====================================================================
 	% 11
-	\begin{frame}{Context: competitors and regulatory framework}
+	\begin{frame}{Latest demo: playing GTA VI with the N1 (Nov 2026)}
 		\begin{columns}[T]
-			\begin{column}{0.56\textwidth}
-				\small
-				\textbf{Alternative approaches}
-				\begin{itemize}
-					\item \textbf{Synchron (Stentrode):} \emph{endovascular}, no open-skull surgery. COMMAND: 6/6 pts. met the 12-month safety endpoint; now INTENT ($\sim$10 pts.).
-					\item \textbf{Paradromics (Connexus):} IDE study, first implant June 2026.
-					\item \textbf{Precision Neuroscience (Layer 7-T):} 510(k) in March 2025, \textbf{temporary} use only ($<$30 days).
-					\item \textbf{Blackrock (Utah array):} BrainGate2 ($\sim$27 pts.); published data on $>$50 chronic implants.
-					\item \textbf{China:} NeuroXess, BCIFlex, StairMed, Neuracle (NEO, 32 pts.).
-				\end{itemize}
+			\begin{column}{0.27\textwidth}
+				\centering
+				\movie[showcontrols, width=0.5625\dimexpr0.74\textheight\relax, height=0.74\textheight]{\includegraphics[height=0.74\textheight]{gta6_poster.jpg}}{video/Man_plays_GTAVI.mp4}\\[0.5mm]
 			\end{column}
-			\begin{column}{0.42\textwidth}
-				\small
-				\textbf{FDA regulatory pathway}
-				\vspace{1mm}
-				
-				\begin{tikzpicture}[
-					st/.style={draw, rounded corners, minimum width=4.6cm, align=left, font=\scriptsize, inner sep=3pt},
-					arr/.style={-{Stealth}, thick}]
-					\node[st, fill=blue!8] (ide) {\textbf{IDE}: authorises a clinical study,\\not commercial sale};
-					\node[st, fill=blue!8, below=3mm of ide] (k) {\textbf{510(k)}: substantial equivalence to\\an existing device, limited use};
-					\node[st, fill=red!10, below=3mm of k] (pma) {\textbf{PMA}: required for a permanently\\implanted BCI};
-					\draw[arr] (ide) -- (k);
-					\draw[arr] (k) -- (pma);
-				\end{tikzpicture}
-				
-				\vspace{2mm}
-				\begin{alertblock}{}
-					\centering\footnotesize No implantable BCI for paralysis has \textbf{PMA} approval yet.
+			\begin{column}{0.70\textwidth}
+				\scriptsize
+				\begin{block}{What the video shows}
+					\begin{itemize}
+						\item \textbf{Imagined small movements} (e.g.\ fingers $\rightarrow$ button press) are decoded into predefined commands; the \textbf{Live neural decoding} panel lights up the matching button on a \textbf{virtual DualSense}.
+						\item Before the implant: \textbf{mouth-operated device + iPad}, tiring in long sessions.
+					\end{itemize}
+				\end{block}
+				\begin{alertblock}{Data and limits}
+					\begin{itemize}
+						\item \textbf{Latency, accuracy, independent test: N/A}. No numbers released, a company demo only.
+						\item \textbf{Experimental} console control: needs configuration and adaptation, not available to all participants, results not necessarily generalisable; \textbf{no FDA approval}.
+						\item \textbf{Patients:} 21 official, 26 reported, 30+ according to Musk.
+					\end{itemize}
 				\end{alertblock}
 			\end{column}
 		\end{columns}
-		\fonte{Beyond Tomorrow, BCI clinical trials landscape (Nov 2026)}
+		\fonte{Neuralink on X (20 Nov 2026); CoPlaNet (21 Nov 2026); YouTube Shorts 8V3\_rgoGb0Q}
 	\end{frame}
 	
 	% =====================================================================
